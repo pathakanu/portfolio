@@ -25,7 +25,7 @@ export const person = {
   /** Served from /public. Leave the file out and the site shows TODO.cvPdf instead of a link. */
   cvPdf: '/Anurag_Pathak_CV.pdf',
   /** Repository of this portfolio. Empty = show TODO.repoUrl instead of a link. */
-  repoUrl: '',
+  repoUrl: 'https://github.com/pathakanu/portfolio',
   /** Path of the tests folder inside the repo, appended to repoUrl. */
   testsPath: '/tree/main/tests',
 } as const;
@@ -524,8 +524,8 @@ export const quests = {
       name: 'This world',
       meta: 'Astro · TypeScript · GSAP',
       summary: 'The portfolio itself: tested with Playwright and axe in CI.',
-      url: '',
-      urlLabel: TODO.repoUrl,
+      url: 'https://github.com/pathakanu/portfolio',
+      urlLabel: 'github.com/pathakanu/portfolio',
     },
   ] as Project[],
 };

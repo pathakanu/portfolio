@@ -107,7 +107,5 @@ CI (`.github/workflows/ci.yml`) runs lint → build → Playwright on every push
 
 These show on the site as visible `[TODO: …]` placeholders until they are filled in:
 
-- Set `repoUrl` in `src/data/content.ts` (the "This world" project card and the "tested with
-  Playwright" footer link).
 - The Maker card's stack and time saved (`TODO.makerDetails` in `content.ts`): only with confirmed numbers.
 - Set `SITE_URL` in Vercel to the production domain.
