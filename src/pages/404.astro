@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/plain.css';
+import { ui } from '../data/content';
+---
+
+<Base title="LEVEL NOT FOUND — The Tester" description="This level doesn't exist." noindex>
+  <main class="plain notfound">
+    <p class="kicker">ERROR 404</p>
+    <h1>LEVEL NOT FOUND</h1>
+    <p class="lede">The path ends here. Even the scanner can’t find this one.</p>
+    <svg viewBox="0 0 400 120" role="img" aria-label="A grassy platform breaking off over a gap, with a ✓ token floating out of reach" class="gap">
+      <rect x="0" y="0" width="400" height="120" fill="#9dd5ff"></rect>
+      <rect x="0" y="80" width="170" height="40" fill="#c4672e"></rect>
+      <path d="M170 80 l8 6 -5 8 9 7 -6 9 4 10 H170 Z" fill="#c4672e"></path>
+      <rect x="0" y="76" width="172" height="7" fill="#3fd468" stroke="#14123a" stroke-width="2"></rect>
+      <rect x="250" y="80" width="150" height="40" fill="#c4672e"></rect>
+      <path d="M250 80 l-7 5 6 9 -8 8 5 8 -4 10 H250 Z" fill="#c4672e"></path>
+      <rect x="248" y="76" width="154" height="7" fill="#3fd468" stroke="#14123a" stroke-width="2"></rect>
+      <g transform="translate(210 40)">
+        <path d="M-7 -12h14l7 12-7 12h-14l-7-12z" fill="#14123a"></path>
+        <path d="M-5.6 -9.6h11.2l5.6 9.6-5.6 9.6h-11.2l-5.6-9.6z" fill="#3fd468"></path>
+        <path d="M-4.4 0.4l3.4 3.4 6-6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </g>
+      <rect x="0" y="0" width="400" height="120" fill="none" stroke="#14123a" stroke-width="4"></rect>
+    </svg>
+    <div class="actions">
+      <a class="btn btn--solid" href="/">CONTINUE? · Back to the start</a>
+      <a class="btn" href="/cv">{ui.skip}</a>
+    </div>
+  </main>
+  <style>
+    .gap {
+      width: 100%;
+      max-width: 400px;
+      margin: 1rem 0 2rem;
+    }
+  </style>
+</Base>

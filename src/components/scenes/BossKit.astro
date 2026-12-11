@@ -1,0 +1,25 @@
+---
+/** Shared boss props: the signal lamp plates, the red tag and the PASS badge (main layer). */
+interface Props { lamps: string[]; lx: number; ly: number; tag: string; tx: number; ty: number }
+const { lamps, lx, ly, tag, tx, ty } = Astro.props;
+const pw = Math.max(...lamps.map((l) => l.length)) * 1.25 + 5;
+---
+<g class="lamps">
+  <rect class="s" x={lx - 0.6} y={ly + lamps.length * 4.4} width="1.2" height={82 - ly - lamps.length * 4.4} />
+  {lamps.map((l, i) => (
+    <g>
+      <rect class="s" x={lx - pw / 2} y={ly + i * 4.4} width={pw} height="3.8" />
+      <circle class="lamp-g" cx={lx - pw / 2 + 2} cy={ly + i * 4.4 + 1.9} r=".9" />
+      <text class="lamp-t" x={lx - pw / 2 + 3.8} y={ly + i * 4.4 + 2.75}>{l}</text>
+    </g>
+  ))}
+</g>
+<g class="btag" style={`transform-origin:${tx}px ${ty}px`}>
+  <rect class="red" x={tx - tag.length * 0.95 - 2.4} y={ty - 2.6} width={tag.length * 1.9 + 4.8} height="5.2" />
+  <text class="tag-t" x={tx} y={ty + 1.1} text-anchor="middle">{tag}</text>
+</g>
+<g class="bpass" style={`transform-origin:${tx}px ${ty}px`}>
+  <rect class="k" x={tx - 7.5} y={ty - 2.6} width="15" height="5.2" />
+  <rect class="pass-b" x={tx - 7.5} y={ty - 2.6} width="15" height="5.2" />
+  <text class="pass-t" x={tx} y={ty + 1.1} text-anchor="middle">PASS ✓</text>
+</g>

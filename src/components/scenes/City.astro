@@ -1,0 +1,36 @@
+---
+import { GROUND as G, rng } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const r = rng(171);
+const blocks = Array.from({ length: 22 }, (_, i) => ({ x: i * 9.6, h: 14 + r() * 30, w: 6 + r() * 4 }));
+let lit = '';
+for (const b of blocks)
+  for (let y = G - 8 - b.h + 3; y < G - 10; y += 3.2)
+    for (let x = b.x + 1.2; x < b.x + b.w - 1.2; x += 2.2) if (r() < 0.28) lit += `M${x.toFixed(1)} ${y.toFixed(1)}h.9v1.2h-.9Z`;
+const chargers = [70, 92, 114, 136];
+---
+{layer === 'mid' && (
+  <g>
+    {blocks.map((b) => <rect class="m1" x={b.x} y={G - 6 - b.h} width={b.w} height={b.h} />)}
+    <path class="lit-far city" d={lit} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    {chargers.map((x, i) => (
+      <g>
+        <path class="s" d={`M${x} ${G}V${G - 13}q0-1.4 1.4-1.4h3.2q1.4 0 1.4 1.4V${G}Z`} />
+        <rect class="charge" x={x + 1.4} y={G - 10.6} width="3.2" height="2" style={`animation-delay:${-i * 0.8}s`} />
+        <path class="st" stroke-width=".55" d={`M${x + 6} ${G - 6}c3 0 3 4 0 5.4s-2 1.6 1 0.6`} />
+        <circle cx={x + 3} cy={G - 9.6} r="6" fill="url(#cool)" />
+      </g>
+    ))}
+  </g>
+)}
+{layer === 'under' && (
+  <g class="ust" stroke-width=".45">
+    <path d={`M60 ${G + 4}H160`} />
+    {chargers.map((x) => <path d={`M${x + 3} ${G}v4`} />)}
+  </g>
+)}

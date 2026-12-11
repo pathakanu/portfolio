@@ -1,0 +1,59 @@
+---
+import { rock } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const LY = G - 1.4; // signal line height
+---
+{layer === 'mid' && (
+  <g>
+    <!-- the distant radio tower (the cloud) -->
+    <path class="m1" d={`M190 ${G - 6}L198 10h2L208 ${G - 6}h-3L199.6 22h-1.2L193 ${G - 6}Z`} />
+    <path class="m1 st-m" d="M195 40h10M194 52h12M193 64h14M196 28h6" />
+    <circle cx="199" cy="10" r=".7" class="ln" />
+    <g class="rings" style="transform-origin:199px 10px">
+      <circle class="ring" cx="199" cy="10" r="2.6" />
+      <circle class="ring" cx="199" cy="10" r="2.6" style="animation-delay:-1.2s" />
+      <circle class="ring" cx="199" cy="10" r="2.6" style="animation-delay:-2.4s" />
+    </g>
+    <path class="m2" d={`M30 ${G - 6}q30-14 60 0Z M100 ${G - 6}q24-9 48 0Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- signal line, intact then broken -->
+    <path class="sig" d={`M8 ${LY}H140`} />
+    <path class="sig-pulse" d={`M8 ${LY}H140`} />
+    <path class="sig dim" d={`M150 ${LY}H282`} />
+    <!-- the break -->
+    <path class="s" d={`M138 ${LY - 1.4}l2 1.4-2 1.4z M152 ${LY - 1.4}l-2 1.4 2 1.4z`} />
+    <g class="spark">
+      <path class="lit" d={`M144 ${LY - 3}l1 2-1.2.4 1.6 2.2`} fill="none" stroke="#d8d8d0" stroke-width=".35" />
+    </g>
+    <!-- firmware chip -->
+    <g>
+      <rect class="s" x="104" y={G - 10} width="12" height="9" />
+      {[0, 1, 2, 3, 4].map((i) => <rect class="s" x={105 + i * 2.3} y={G - 12} width=".8" height="2" />)}
+      {[0, 1, 2, 3, 4].map((i) => <rect class="s" x={105 + i * 2.3} y={G - 1} width=".8" height="1.4" />)}
+      <rect class="chip-led" x="113" y={G - 8.6} width="1.2" height="1.2" />
+    </g>
+    <!-- phone -->
+    <g>
+      <rect class="s" x="180" y={G - 26} width="13" height="24" rx="2" />
+      <rect class="screen dim" x="181.4" y={G - 23.6} width="10.2" height="18" />
+      <path class="s" d={`M182.6 ${G - 20}h7.6v.8h-7.6zM182.6 ${G - 17.6}h5v.8h-5zM182.6 ${G - 13}h7.6v3h-7.6z`} />
+      <path class="s" d={`M184 ${G - 2}h5v2h-5z`} />
+    </g>
+    <!-- small relay tower -->
+    <path class="s" d={`M244 ${G}L249 ${G - 34}h1.6L256 ${G}h-2L250 ${G - 24}l-4 ${24}Z`} />
+    <circle cx="249.8" cy={G - 35} r="1" class="ln" />
+    <path class="s" d={rock(60, G, 16, 3.5, 12)} />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <path class="ust" stroke-width=".5" d={`M110 ${G}v6h76v-6M186 ${G + 6}h64v-6`} />
+    <path class="red-st" stroke-width=".7" d={`M141 ${G + 6}h8`} />
+    <text class="utxt" x="128" y={G + 10}>DEVICE ↔ APP ↔ CLOUD</text>
+  </g>
+)}

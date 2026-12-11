@@ -1,0 +1,35 @@
+---
+import { windows } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+---
+{layer === 'mid' && (
+  <g class="m1">
+    <path d={`M20 ${G - 6}V40h22v-6h14v6h18V${G - 6}Z`} />
+    <path d={`M120 ${G - 6}V30h8v-8h3v8h16V${G - 6}Z`} />
+    <path class="m2" d={windows(24, 46, 4, 4, 2, 3, 3, 4)} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- the school: a dark block with one small lit window -->
+    <path class="s" d={`M48 ${G}V38L66 26L84 38V30h4v8h2V${G}Z`} />
+    <path class="s" d={`M88 ${G}V44h46V${G}Z`} />
+    <path class="s2" d={windows(53, 44, 5, 3, 3, 4.6, 2.6, 5)} />
+    <path class="s2" d={windows(92, 50, 6, 2, 3.4, 4.6, 3, 6)} />
+    <g class="lit-window">
+      <rect x="104.8" y="50" width="3.4" height="4.6" class="ln" />
+      <rect x="104.8" y="52.1" width="3.4" height=".3" class="s" />
+      <circle cx="106.5" cy="52.3" r="9" fill="url(#warm)" />
+    </g>
+    <path class="s" d={`M64 ${G}V70h6V${G}Z`} />
+    <path class="s" d={`M10 ${G - 5}h36v.6H10Z M10 ${G - 2.5}h36v.6H10Z`} />
+    {[10, 19, 28, 37, 46].map((x) => <rect class="s" x={x} y={G - 7} width="1" height="7" />)}
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <path class="ust" stroke-width=".45" d={`M90 ${G + 2}h40M90 ${G + 5}h40M96 ${G + 2}v3M110 ${G + 2}v3M124 ${G + 2}v3`} />
+  </g>
+)}

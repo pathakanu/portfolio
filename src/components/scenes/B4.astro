@@ -1,0 +1,57 @@
+---
+import BossKit from './BossKit.astro';
+import { gear } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+import { bosses } from '../../data/content';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const b = bosses[3];
+const RY = 62;
+const machine = (x: number, flip: boolean) => {
+  const s = flip ? -1 : 1;
+  return `M${x} ${G}V${RY - 10}h${14 * s}V${G}Z M${x + 2 * s} ${RY - 10}V${RY - 14}h${6 * s}v4Z`;
+};
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m2" d={`M0 ${G - 6}q50-8 100 0t130 0Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <path class="s" d={machine(86, false)} />
+    <path class="s" d={machine(150, true)} />
+    <path class="s2 spin" style="transform-origin:93px 68px" d={gear(93, 68, 4, 10)} />
+    <path class="s2 spin sync" style="transform-origin:143px 68px" d={gear(143, 68, 4, 10)} />
+    <!-- small bells on top: one rings, the other doesn't -->
+    <g class="mbell ring" style={`transform-origin:91px ${RY - 14}px`}>
+      <path class="s" d={`M88.6 ${RY - 14.4}q0-3 2.4-3t2.4 3h.6v.6h-6v-.6Z`} />
+    </g>
+    <g class="mbell mute" style={`transform-origin:145px ${RY - 14}px`}>
+      <path class="s" d={`M142.6 ${RY - 14.4}q0-3 2.4-3t2.4 3h.6v.6h-6v-.6Z`} />
+    </g>
+    <text class="lamp-t" x="91" y={RY - 21} text-anchor="middle">✉</text>
+    <!-- the rope, pulled both ways -->
+    <path class="rope tug" d={`M100 ${RY - 4}Q118 ${RY - 1} 136 ${RY - 4}`} />
+    <text class="plate" x="93" y={RY - 5} text-anchor="middle">{b.lamps[0]}</text>
+    <text class="plate" x="143" y={RY - 5} text-anchor="middle">{b.lamps[1]}</text>
+    <BossKit lamps={[]} lx={-50} ly={0} tag={b.tag} tx={118} ty={34} />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <rect class="u0" x="100" y={RY - 16} width="36" height="22" />
+    <g class="strands">
+      <path class="ust" stroke-width=".7" d={`M100 ${RY - 4}C108 ${RY - 12} 112 ${RY - 12} 116 ${RY - 9}`} />
+      <path class="ust" stroke-width=".7" d={`M136 ${RY - 4}C128 ${RY + 2} 124 ${RY + 2} 120 ${RY - 1}`} />
+      <text class="utxt" x="104" y={RY - 12}>PROFILE RULES</text>
+      <text class="utxt" x="121" y={RY + 4.4}>ONBOARDING RULES</text>
+      <path class="red-st" stroke-width=".5" d={`M117 ${RY - 7}l2 2m0-2l-2 2M112 ${RY - 2}l2 2m0-2l-2 2M123 ${RY - 10}l2 2m0-2l-2 2`} />
+    </g>
+    <g class="knot">
+      <path class="u3-st" stroke-width=".8" d={`M100 ${RY - 4}Q118 ${RY - 2} 136 ${RY - 4}`} />
+      <circle class="u3" cx="118" cy={RY - 3} r="1.8" />
+      <text class="ok-t" x="118" y={RY - 8} text-anchor="middle">ONE SET OF RULES</text>
+    </g>
+  </g>
+)}

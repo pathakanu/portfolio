@@ -1,0 +1,31 @@
+---
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const huts = [70, 135, 200];
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m2" d={`M0 ${G - 6}q60-12 120 -2t130 2Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <path class="s" d={`M36 ${G}Q50 ${G - 10} 70 ${G - 10}H200Q222 ${G - 10} 234 ${G}Z`} />
+    {huts.map((x, i) => (
+      <g>
+        <path class="s" d={`M${x - 8} ${G - 9}V${G - 22}L${x} ${G - 31}L${x + 8} ${G - 22}V${G - 9}Z`} />
+        <path class="s" d={`M${x + 4} ${G - 26}V${G - 32}h2.4v3.6Z`} />
+        <rect class="ln flick" x={x - 1.6} y={G - 20} width="3.2" height="3.2" style={`animation-delay:${-i}s`} />
+        <path class="s" d={`M${x} ${G - 20}v3.2M${x - 1.6} ${G - 18.4}h3.2`} stroke="#0a0a0a" stroke-width=".35" />
+        <circle cx={x} cy={G - 18.4} r="9" fill="url(#warm)" />
+        <ellipse class="smoke" cx={x + 5} cy={G - 35} rx="2.4" ry="1.4" style={`animation-delay:${-i * 1.5}s`} />
+      </g>
+    ))}
+  </g>
+)}
+{layer === 'under' && (
+  <g class="ust" stroke-width=".4">
+    {huts.map((x) => <path d={`M${x} ${G - 9}V${G + 6}`} stroke-dasharray="1 1" />)}
+  </g>
+)}

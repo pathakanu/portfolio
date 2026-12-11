@@ -1,0 +1,61 @@
+---
+import BossKit from './BossKit.astro';
+import { gear } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+import { bosses } from '../../data/content';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer, w } = Astro.props;
+const b = bosses[1];
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m2" d={`M0 ${G - 6}q40-10 80 0t80 0t70 0Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <path class="s" d={`M0 100V${G}h6l3 3-2 3 3 ${100 - G - 6}Z`} />
+    <rect class="s" x="0" y={G} width={w} height={100 - G} />
+    <!-- sun / moon racing round: day after day -->
+    <g class="daycycle" style="transform-origin:112px 66px">
+      <circle cx="112" cy="18" r="3.4" class="sun" />
+      <circle cx="112" cy="114" r="2.6" class="moon" />
+    </g>
+    <!-- bell tower -->
+    <path class="s" d={`M98 ${G}V36h28V${G}Z`} />
+    <path class="s" d={`M100 36V18h24V36Z M98 18l14-9 14 9Z M111.4 9V4h1.2v5Z`} />
+    <rect class="k" x="103" y="20" width="18" height="13" />
+    <g class="bell" style="transform-origin:112px 20px">
+      <path class="s" d="M111.4 20v2h1.2v-2Z M106.6 31c0-6 1.8-9 5.4-9s5.4 3 5.4 9h1.2v1.2h-13.2V31Z" />
+      <circle class="s" cx="112" cy="33.2" r="1" />
+    </g>
+    <path class="rope" d={`M112 34V${G - 6}`} />
+    <path class="s" d={`M108 ${G}V${G - 9}q4-4 8 0V${G}Z`} />
+    <g class="dings">
+      <path class="ding" d="M100 22q-4 5 0 10M97 20q-6 7 0 14" />
+      <path class="ding" d="M124 22q4 5 0 10M127 20q6 7 0 14" />
+    </g>
+    <rect class="s" x="138" y="40" width="14" height="5" />
+    <text class="lamp-t day" x="145" y="43.4" text-anchor="middle" data-day>DAY 1</text>
+    <BossKit lamps={b.lamps} lx={146} ly={50} tag={b.tag} tx={146} ty={34} />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <rect class="u0" x="99" y="37" width="26" height={G - 37} />
+    <rect class="u0" x="90" y={G} width="44" height={100 - G} />
+    <path class="ust" stroke-width=".5" d={`M112 37V${G + 4}`} />
+    <g class="gears">
+      <path class="u2 spin" style="transform-origin:106px 88px" d={gear(106, 88, 4.6, 11)} />
+      <path class="u2 spin rev" style="transform-origin:114.4px 85px" d={gear(114.4, 85, 3.6, 9)} />
+      <path class="u2 spin" style="transform-origin:121px 90px" d={gear(121, 90, 3.2, 8)} />
+    </g>
+    <g class="loop" style="transform-origin:113px 88px">
+      <circle class="red-st" cx="113" cy="88" r="10" stroke-width=".5" stroke-dasharray="3 2" fill="none" />
+      <path class="red" d="M123 86.4l1.6 2.4-2.6.4Z" />
+    </g>
+    <text class="utxt" x="112" y="99" text-anchor="middle">PATIENT SELECTION · STORED PROCEDURE</text>
+    <text class="utxt" x="112" y="44" text-anchor="middle">SMS · EMAIL · EVERY DAY</text>
+    <text class="ok-t" x="112" y="50" text-anchor="middle">PAUSED · FIXED ✓</text>
+  </g>
+)}

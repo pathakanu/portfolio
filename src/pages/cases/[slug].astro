@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/plain.css';
+import { bosses, ui } from '../../data/content';
+import type { Boss } from '../../data/content';
+
+export function getStaticPaths() {
+  return bosses.map((boss) => ({ params: { slug: boss.slug }, props: { boss } }));
+}
+
+const { boss } = Astro.props as { boss: Boss };
+const idx = bosses.findIndex((b) => b.slug === boss.slug);
+const next = bosses[(idx + 1) % bosses.length];
+const title = `Boss ${boss.num}: ${boss.name} — Anurag Pathak, Lead QA Engineer`;
+const description = `${boss.caption} A defect caught before users did: ${boss.report.noticed}`;
+---
+
+<Base title={title} description={description}>
+  <main class="plain" id="case">
+    <nav class="plain-top" aria-label="Site">
+      <a href="/cv">← PLAIN MODE · CV</a>
+      <a href="/?play">▶ {ui.play}</a>
+    </nav>
+
+    <article class="case-page">
+      <p class="kicker">BOSS {boss.num} · DEFECT REPORT</p>
+      <h1>{boss.name}</h1>
+      <div class="actions" style="margin:0 0 1.5rem">
+        {boss.severity && <span class="tag tag--p1">{boss.severity}</span>}
+        {boss.tags.map((t) => <span class="tag">{t}</span>)}
+        <span class="tag tag--pass">Fixed before release</span>
+      </div>
+      <p class="lede"><em>{boss.caption}</em></p>
+
+      <section aria-labelledby="h-context">
+        <h2 id="h-context">Context</h2>
+        <p>{boss.report.context}</p>
+      </section>
+      <section aria-labelledby="h-noticed">
+        <h2 id="h-noticed">What I noticed</h2>
+        <p>{boss.report.noticed}</p>
+      </section>
+      <section aria-labelledby="h-how">
+        <h2 id="h-how">How I found it</h2>
+        <p>{boss.report.how}</p>
+      </section>
+      <section aria-labelledby="h-outcome">
+        <h2 id="h-outcome">Outcome</h2>
+        <p>{boss.report.outcome}</p>
+      </section>
+      <section aria-labelledby="h-skills">
+        <h2 id="h-skills">Skills shown</h2>
+        <ul>
+          {boss.report.skills.map((s) => <li>{s}</li>)}
+        </ul>
+      </section>
+    </article>
+
+    <footer>
+      <a href={`/cases/${next.slug}`}>Next: Boss {next.num} · {next.name} →</a>
+      <a href="/cv#defects">All defects</a>
+    </footer>
+  </main>
+</Base>

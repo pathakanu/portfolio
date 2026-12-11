@@ -1,0 +1,118 @@
+---
+import { chain } from '../../lib/shapes';
+import { GROUND as G, rng } from '../../data/world';
+import { workshopSigns } from '../../data/content';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const r = rng(123);
+const books = Array.from({ length: 4 }, (_, row) => {
+  let d = '';
+  let x = 27;
+  while (x < 62) {
+    const bw = 0.9 + r() * 1.2;
+    const bh = 4 + r() * 3.4;
+    const y = 44 + row * 9.4;
+    d += `M${x.toFixed(2)} ${(y - bh).toFixed(2)}h${bw.toFixed(2)}v${bh.toFixed(2)}h${(-bw).toFixed(2)}Z`;
+    x += bw + 0.3;
+  }
+  return d;
+});
+// an automaton: box head with a slot visor (no eyes), body, one moving arm
+const bot = (x: number, y: number) => ({
+  body: `M${x - 2.4} ${y}h4.8v-7h-4.8Z M${x - 1.6} ${y - 7.4}h3.2v-2.8h-3.2Z M${x - 0.3} ${y - 10.2}v-1.4h.6v1.4Z`,
+  visor: `M${x - 1.1} ${y - 9}h2.2v.5h-2.2Z`,
+  ax: x + 2.2,
+  ay: y - 6,
+});
+const desks = [84, 108, 132, 156];
+const shelfBots = [bot(36, 70), bot(54, 70)];
+const deskBots = desks.map((x) => bot(x - 3, 72));
+const A = 'M176 64C180 46 190 40 204 40L214 40C228 40 240 36 254 34';
+const B = 'M176 64C180 46 190 40 204 40C211 47 202 57 184 59L150 62';
+const signsX = [24, 96, 168, 262];
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m2" d={`M20 ${G - 6}V44L60 32H280L320 44V${G - 6}Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- roof beams -->
+    <path class="s" d={`M6 16H334v2.4H6Z M6 ${G}V16h3V${G}Z M331 ${G}V16h3V${G}Z`} />
+    {[50, 110, 170, 230, 290].map((x) => <path class="s" d={`M${x} 18.4l-8 7h1.6l6.4-5.4 6.4 5.4h1.6Z`} />)}
+    {[64, 150, 236].map((x) => (
+      <g>
+        <path class="s" d={chain(x, 18.4, 28)} />
+        <path class="s" d={`M${x - 2} 28h4l1 2.4h-6Z`} />
+        <rect class="ln flick" x={x - 0.8} y="30.4" width="1.6" height="1" />
+        <circle cx={x} cy="31" r="10" fill="url(#warm)" />
+      </g>
+    ))}
+    <!-- the signposts on the wall -->
+    {workshopSigns.map((s, i) => (
+      <g>
+        <rect class="s" x={signsX[i] - s.length * 0.75 - 2} y="21" width={s.length * 1.5 + 4} height="4" />
+        <text class="plate" x={signsX[i]} y="23.9" text-anchor="middle">{s}</text>
+        {i < 3 && <text class="plate dim" x={(signsX[i] + signsX[i + 1]) / 2 + 4} y="23.9" text-anchor="middle">→</text>}
+      </g>
+    ))}
+    <!-- PBI scroll arriving on a chute -->
+    <path class="s" d={`M0 ${G - 18}L22 ${G - 14}v1.4L0 ${G - 16.6}Z`} />
+    <g class="pbi">
+      <rect class="paper" x="6" y={G - 22.4} width="6" height="4" />
+      <path class="s" d={`M6 ${G - 22.4}h6v.6H6ZM6 ${G - 19}h6v.6H6Z`} />
+    </g>
+    <!-- knowledge base shelves -->
+    <path class="s" d={`M25 ${G}V34h39V${G}h-1.4V35.4H26.4V${G}Z`} />
+    {[0, 1, 2, 3].map((i) => <rect class="s" x="25" y={44 + i * 9.4} width="39" height="1" />)}
+    {books.map((d) => <path class="s2" d={d} />)}
+    <!-- automatons: two at the shelves, four at desks -->
+    {[...shelfBots, ...deskBots].map((b, i) => (
+      <g>
+        <path class="s" d={b.body} />
+        <path class="visor" d={b.visor} />
+        <path class="s arm" style={`transform-origin:${b.ax}px ${b.ay}px;animation-delay:${-i * 0.37}s`} d={`M${b.ax - 0.4} ${b.ay}h4.6v1h-4.6Z`} />
+        <path class="s" d={`M${b.ax - 3.8} ${b.ay + 6}h3v${G - b.ay - 6}h-1v${-(G - b.ay - 8)}h-1v${G - b.ay - 8}h-1Z`} />
+      </g>
+    ))}
+    {desks.map((x) => (
+      <g>
+        <path class="s" d={`M${x - 2} ${G - 10}h12v1.2h-12Z M${x - 1} ${G - 8.8}h1v${8.8}h-1Z M${x + 8} ${G - 8.8}h1v${8.8}h-1Z`} />
+        <rect class="paper dim" x={x + 1} y={G - 11.2} width="3" height="1.2" />
+      </g>
+    ))}
+    <!-- the inspection gate -->
+    <path class="s" d={`M198 ${G}V36q6-7 12 0V${G}h-2V37.4q-4-4.6-8 0V${G}Z`} />
+    <circle class="s" cx="204" cy="31" r="2.8" />
+    <circle class="lens" cx="204" cy="31" r="1.4" />
+    <rect class="s" x="197" y="24.4" width="14" height="4" />
+    <text class="plate" x="204" y="27.3" text-anchor="middle">REVIEW</text>
+    <!-- the ADO wall -->
+    <rect class="s" x="228" y="28" width="62" height="40" />
+    <path class="paper dim" d={Array.from({ length: 24 }, (_, i) => `M${232 + (i % 8) * 7.2} ${31 + Math.floor(i / 8) * 7}h4.4v3.6h-4.4Z`).join('')} />
+    <rect class="s" x="250" y="68" width="18" height="4" />
+    <text class="plate" x="259" y="70.9" text-anchor="middle">ADO</text>
+    <!-- cards in flight -->
+    <path class="st" stroke-width=".25" d={A} opacity=".5" />
+    {[0, 1, 2, 3, 4].map((i) => (
+      <rect class="paper" x="-1.2" y="-.9" width="2.4" height="1.8">
+        <animateMotion dur="7s" repeatCount="indefinite" begin={`${-i * 1.4}s`} path={A} />
+      </rect>
+    ))}
+    <rect class="paper reject" x="-1.2" y="-.9" width="2.4" height="1.8">
+      <animateMotion dur="7s" repeatCount="indefinite" begin="-3.5s" path={B} />
+    </rect>
+    <!-- the glass orb -->
+    <path class="s" d={`M306 ${G}l2-14h4l2 14Z M305 ${G - 14}h10v-1.4h-10Z`} />
+    <circle class="orb" cx="310" cy={G - 20} r="5" />
+    <circle class="orb-core" cx="310" cy={G - 20} r="1.6" />
+    <circle cx="310" cy={G - 20} r="12" fill="url(#cool)" />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <path class="ust" stroke-width=".4" d={`M30 ${G + 3}H300`} stroke-dasharray="4 2" />
+    <text class="utxt" x="40" y={G + 8}>PBI → BR- / OQ- → TEST CASE → PR REVIEW → ADO</text>
+  </g>
+)}

@@ -1,0 +1,57 @@
+---
+import BossKit from './BossKit.astro';
+import { GROUND as G } from '../../data/world';
+import { bosses } from '../../data/content';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer, w } = Astro.props;
+const b = bosses[0];
+const D = G;
+const gaps = [
+  [98, 106],
+  [116, 121],
+  [131, 139],
+];
+const planks = Array.from({ length: 27 }, (_, i) => 80 + i * 3).filter((x) => !gaps.some(([a, z]) => x + 2.4 > a && x < z));
+const gapPlanks = Array.from({ length: 27 }, (_, i) => 80 + i * 3).filter((x) => gaps.some(([a, z]) => x + 2.4 > a && x < z));
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m2" d={`M0 ${G - 4}H${w}V${G + 2}H0Z`} />
+    <path class="m1" d={`M60 ${G - 6}V48h6V${G - 6}Z M150 ${G - 6}V40h8V${G - 6}Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <rect class="s" x="0" y={D} width={w - 8} height="2.6" />
+    <path class="s2" d={Array.from({ length: Math.floor((w - 8) / 3) }, (_, i) => `M${1 + i * 3} ${D + 0.4}h.3v1.8h-.3Z`).join('')} />
+    {Array.from({ length: Math.floor((w - 8) / 12) }, (_, i) => <rect class="s" x={8 + i * 12} y={D - 7} width=".8" height="7" />)}
+    <path class="st" stroke-width=".5" fill="none" d={Array.from({ length: Math.floor((w - 8) / 12) - 1 }, (_, i) => `M${8.4 + i * 12} ${D - 6.6}Q${14.4 + i * 12} ${D - 5.2} ${20.4 + i * 12} ${D - 6.6}`).join('')} />
+    <path class="s" d={`M40 ${D + 2}h8l1 ${100 - D}h-10Z M176 ${D + 2}h8l1 ${100 - D}h-10Z`} />
+    <path class="s" d={`M${w - 10} ${D}H${w}V100H${w - 6}L${w - 9} ${D + 10}Z`} />
+    <BossKit lamps={b.lamps} lx={140} ly={44} tag={b.tag} tx={140} ty={38} />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <rect class="u0" x="78" y={D} width="86" height={100 - D} />
+    {planks.map((x) => <rect class="u2" x={x} y={D} width="2.4" height="2.6" />)}
+    <g class="patch">
+      {gapPlanks.map((x) => <rect class="u3" x={x} y={D} width="2.4" height="2.6" />)}
+    </g>
+    <!-- the database, below the deck -->
+    <g transform="translate(121 92)">
+      <ellipse class="u1" cx="0" cy="-3" rx="6" ry="1.8" />
+      <path class="u1" d="M-6 -3v6a6 1.8 0 0 0 12 0v-6" />
+      <path class="ust" stroke-width=".35" d="M-6 0a6 1.8 0 0 0 12 0" />
+      <text class="utxt" x="0" y="7" text-anchor="middle">DB</text>
+      <text class="ok-t" x="0" y="-6" text-anchor="middle">SAVED ✓</text>
+    </g>
+    <!-- patient actions falling through -->
+    <g class="falling">
+      {gaps.map(([a, z], i) => (
+        <rect class="u3 fall" x={(a + z) / 2 - 0.8} y={D - 1} width="1.6" height="1.6" style={`animation-delay:${-i * 0.7}s`} />
+      ))}
+    </g>
+    <path class="ust" stroke-width=".3" d={`M80 ${D + 2.6}V100M162 ${D + 2.6}V100`} stroke-dasharray="1 1.5" />
+  </g>
+)}

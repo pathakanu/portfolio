@@ -1,0 +1,75 @@
+---
+import { gear } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer, w } = Astro.props;
+const D = G; // deck top
+const gates = [
+  { x: 120, label: 'TEST' },
+  { x: 150, label: 'PRE-PROD' },
+  { x: 180, label: 'PROD' },
+];
+const layers = ['UI', 'API', 'BUS', 'PROC', 'DB', 'EVENTS'];
+---
+{layer === 'mid' && (
+  <g>
+    <!-- the distant lit building at the end of the bridge -->
+    <path class="m1" d={`M220 ${G - 6}V38h34V${G - 6}Z M226 38v-8h22v8Z`} />
+    <path class="lit-far" d="M224 44h4v4h-4zM232 44h4v4h-4zM240 44h4v4h-4zM248 44h4v4h-4zM224 54h4v4h-4zM240 54h4v4h-4zM248 54h4v4h-4zM232 64h10v12h-10z" />
+    <rect x="233" y="32" width="8" height="3" class="lit-far" />
+    <circle cx="237" cy="56" r="26" fill="url(#warm)" opacity=".5" />
+    <path class="m2" d={`M0 ${G - 4}H${w}V${G + 2}H0Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- cliff on the left with the machine -->
+    <path class="s" d={`M0 100V${G}H18L22 ${G + 6}L19 ${G + 12}L24 100Z`} />
+    <g class="machine">
+      <rect class="s" x="44" y="58" width="22" height="20" />
+      <rect class="s" x="48" y="52" width="6" height="6" />
+      <path class="s" d={`M42 ${G}h26v-4H42Z`} />
+      <path class="s2 spin" style="transform-origin:51px 66px" d={gear(51, 66, 4.6, 10)} />
+      <path class="s2 spin rev" style="transform-origin:59.4px 70px" d={gear(59.4, 70, 3.2, 8)} />
+      <rect class="piston" x="61" y="58" width="2" height="6" />
+      <rect class="terminal" x="49" y="53" width="4" height="3" />
+      <circle cx="51" cy="54.5" r="6" fill="url(#cool)" />
+    </g>
+    <!-- the deck -->
+    <rect class="s" x="16" y={D} width={w - 16} height="2.6" />
+    <path class="s2" d={Array.from({ length: Math.floor((w - 16) / 3) }, (_, i) => `M${17 + i * 3} ${D + 0.4}h.3v1.8h-.3Z`).join('')} />
+    <!-- railings -->
+    {Array.from({ length: Math.floor((w - 16) / 12) }, (_, i) => <rect class="s" x={20 + i * 12} y={D - 7} width=".8" height="7" />)}
+    <path class="st" stroke-width=".5" fill="none" d={Array.from({ length: Math.floor((w - 16) / 12) - 1 }, (_, i) => `M${20.4 + i * 12} ${D - 6.6}Q${26.4 + i * 12} ${D - 5.2} ${32.4 + i * 12} ${D - 6.6}`).join('')} />
+    <!-- pillars -->
+    <path class="s" d={`M86 ${D + 2}h8l1 ${100 - D}h-10Z`} />
+    <path class="s" d={`M218 ${D + 2}h16l1.6 ${100 - D}h-19.2Z`} />
+    <g class="pillar-layers">
+      {layers.map((l, i) => (
+        <g>
+          <rect class="s2" x="219" y={D + 3 + i * 2.6} width="14" height="2.1" />
+          <text class="carve" x="226" y={D + 4.6 + i * 2.6} text-anchor="middle">{l}</text>
+        </g>
+      ))}
+    </g>
+    <!-- three gates -->
+    {gates.map((g, i) => (
+      <g>
+        <path class="s" d={`M${g.x - 8} ${D}V${D - 26}h2V${D}Z M${g.x + 6} ${D}V${D - 26}h2V${D}Z M${g.x - 9} ${D - 27}h18v2h-18Z`} />
+        <rect class="s" x={g.x - 7} y={D - 33} width="14" height="5" />
+        <text class="plate" x={g.x} y={D - 29.6} text-anchor="middle">{g.label}</text>
+        <circle class="gate-lamp" cx={g.x} cy={D - 35} r=".9" style={`animation-delay:${i * 0.4}s`} />
+      </g>
+    ))}
+    <path class="st" stroke-width=".4" d={`M120 ${D - 40}V${D - 35}M150 ${D - 40}V${D - 35}M180 ${D - 40}V${D - 35}`} />
+    <!-- stone tablet -->
+    <path class="s" d={`M278 ${D}V66q0-6 8-6t8 6V${D}Z`} />
+    <path class="s2" d="M281 66h10v.5h-10zM281 68.5h10v.5h-10zM281 71h7v.5h-7zM281 73.5h10v.5h-10zM281 76h8v.5h-8z" />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <path class="ust" stroke-width=".4" d={`M16 ${D + 3}H${w}`} stroke-dasharray="1 2" />
+    <text class="utxt" x="100" y={D + 9}>TEST → PRE-PROD → PROD · GO / NO-GO</text>
+  </g>
+)}

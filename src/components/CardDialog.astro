@@ -1,0 +1,54 @@
+---
+interface Props {
+  id: string;
+  kicker: string;
+  title: string;
+  points?: string[];
+  paragraphs?: string[];
+  note?: string;
+  links?: { label: string; href: string; external?: boolean }[];
+  tags?: { label: string; p1?: boolean }[];
+  todo?: string;
+}
+const { id, kicker, title, points = [], paragraphs = [], note, links = [], tags = [], todo } = Astro.props;
+---
+
+<dialog class="card" id={`card-${id}`} aria-labelledby={`card-${id}-t`}>
+  <p class="card-k">{kicker}</p>
+  <h2 class="card-t" id={`card-${id}-t`}>{title}</h2>
+  {
+    tags.length > 0 && (
+      <p class="card-tags">
+        {tags.map((t) => (
+          <span class:list={['tag', { 'tag--p1': t.p1 }]}>{t.label}</span>
+        ))}
+      </p>
+    )
+  }
+  {paragraphs.map((p) => <p>{p}</p>)}
+  {
+    points.length > 0 && (
+      <ul>
+        {points.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+    )
+  }
+  {note && <p><span class="todo">{note}</span></p>}
+  {todo && <p><span class="todo">{todo}</span></p>}
+  {
+    links.length > 0 && (
+      <p class="card-links">
+        {links.map((l) => (
+          <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>
+            {l.label} →
+          </a>
+        ))}
+      </p>
+    )
+  }
+  <form method="dialog">
+    <button class="btn card-close" value="close">Close <span aria-hidden="true">[Esc]</span></button>
+  </form>
+</dialog>

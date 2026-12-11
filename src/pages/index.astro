@@ -1,0 +1,428 @@
+---
+import Base from '../layouts/Base.astro';
+import Tester from '../components/Tester.astro';
+import RegionArt from '../components/RegionArt.astro';
+import CardDialog from '../components/CardDialog.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import '../styles/game.css';
+import {
+  person,
+  title,
+  levels,
+  bosses,
+  bossIntro,
+  workshop,
+  maker,
+  makerPrompts,
+  makerTags,
+  makerHud,
+  arsenal,
+  stones,
+  quests,
+  city,
+  final,
+  ui,
+  TODO,
+} from '../data/content';
+import type { InspectCard } from '../data/content';
+import { regions, region, WORLD_W, GROUND, layout } from '../data/world';
+import { bugMailto, repoTestsUrl } from '../lib/links';
+import titleFont from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url';
+import monoFont from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url';
+
+const EAGER = new Set(['title', 'boot', 'screens']);
+
+const textLevels = [...levels, workshop, maker];
+const levelById = Object.fromEntries(textLevels.map((l) => [l.id, l]));
+const bossById = Object.fromEntries(bosses.map((b) => [b.id, b]));
+
+const hudFor: Record<string, string> = {
+  title: title.hud,
+  ...Object.fromEntries(textLevels.map((l) => [l.id, l.hud])),
+  ...Object.fromEntries(bosses.map((b) => [b.id, b.hud])),
+  arsenal: arsenal.hud,
+  stones: stones.hud,
+  quests: quests.hud,
+  city: city.hud,
+  final: final.hud,
+};
+
+// Every card that a hotspot can open: inspect cards, boss stories, side-quest projects.
+const inspectCards: (InspectCard & { kicker: string })[] = textLevels.flatMap((l) =>
+  l.inspects.map((c) => ({ ...c, kicker: l.hud })),
+);
+const cardLabel: Record<string, string> = {
+  ...Object.fromEntries(inspectCards.map((c) => [c.id, c.object])),
+  ...Object.fromEntries(bosses.map((b) => [b.id, `the hidden defect: ${b.name.toLowerCase()}`])),
+  ...Object.fromEntries(quests.projects.map((p) => [p.id, `the hut: ${p.name}`])),
+};
+
+const worldData = {
+  W: WORLD_W,
+  G: GROUND,
+  regions: regions.map((r) => ({ id: r.id, kind: r.kind, x: r.x, w: r.w, stop: r.stop ?? null, hud: hudFor[r.id] })),
+  totalTests: ui.totalTests,
+};
+
+// ✓ tokens to collect: short rows and arcs along every level, kept clear of inspectable objects.
+const tokenRows = regions
+  .filter((r) => r.kind === 'level')
+  .map((r) => {
+    const toks: { x: number; y: number }[] = [];
+    let k = 0;
+    for (let gx = 24; gx + 16 < r.w - 12; gx += 44) {
+      if (r.hotspots.some((h) => Math.abs(h.x - gx - 7) < 18)) continue;
+      const arc = k++ % 2 === 1;
+      for (let i = 0; i < 4; i++) {
+        const lift = arc ? Math.sin((i / 3) * Math.PI) * 7 : 0;
+        toks.push({ x: gx + i * 4.6, y: GROUND - 9 - lift });
+      }
+    }
+    return { r, toks };
+  })
+  .filter((t) => t.toks.length > 0);
+
+// Ground runs everywhere except across the long bridge and the hollow bridge.
+const bridge = region('bridge');
+const b2 = region('b2');
+const grounds = [
+  { x: -400, w: bridge.x + 18 + 400 },
+  { x: b2.x, w: WORLD_W - b2.x + 600 },
+];
+---
+
+<Base jsonLd htmlClass="game is-loading">
+  <Fragment slot="head">
+    <script is:inline>
+      // Reduced motion → Plain Mode, unless the visitor chose to play.
+      (function () {
+        try {
+          const play = /[?&]play\b/.test(location.search);
+          if (play) sessionStorage.setItem('tt-play', '1');
+          const chose = play || sessionStorage.getItem('tt-play') === '1';
+          if (!chose && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            location.replace('/cv?from=motion');
+          }
+        } catch {
+          /* storage blocked: fall through to the game */
+        }
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/cv" /></noscript>
+    <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/tiles/hills.svg" as="image" type="image/svg+xml" />
+  </Fragment>
+
+  <a class="skip" id="skip" href="/cv">{ui.skip}</a>
+  <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound">{ui.soundOff}</button>
+
+  <header class="hud" aria-label="Game status">
+    <p class="hud-tl" id="hud-level">{title.hud}</p>
+    <div class="hud-bl">
+      <div class="bar" aria-hidden="true"><span id="hud-bar"></span></div>
+      <p id="hud-tests">TESTS 0/{ui.totalTests} PASSED</p>
+    </div>
+    <div class="hud-br">
+      <p id="hud-egg" class="egg">{makerHud}</p>
+      <p id="hud-tokens" class="hud-tok" aria-hidden="true">✓ 000</p>
+      <p id="hud-defects" aria-live="polite">DEFECTS CAUGHT: 0</p>
+    </div>
+  </header>
+
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="warm">
+        <stop offset="0" stop-color="#ffe066" stop-opacity=".45"></stop>
+        <stop offset="1" stop-color="#ffe066" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="cool">
+        <stop offset="0" stop-color="#7ff6ff" stop-opacity=".4"></stop>
+        <stop offset="1" stop-color="#7ff6ff" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="solid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6c5ce7"></stop>
+        <stop offset="1" stop-color="#3b2f9e"></stop>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- The world: decorative layers. All words live in the DOM below. -->
+  <div class="stage" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="layer" id="L-distant"><div class="inner"><div class="hills"></div></div></div>
+    <div class="layer" id="L-mid" style="--d:.55">
+      <div class="inner">{regions.map((r) => <RegionArt r={r} layer="mid" eager={EAGER.has(r.id)} />)}</div>
+    </div>
+    <div id="lglow" class="lglow"></div>
+    <div class="layer" id="L-main">
+      <div class="inner">
+        {grounds.map((g) => <div class="ground at" style={`--x:${g.x};--w:${g.w}`}></div>)}
+        {regions.map((r) => <RegionArt r={r} layer="main" eager={EAGER.has(r.id)} />)}
+        {
+          tokenRows.map(({ r, toks }) => (
+            <div class="art art-tok tokens at" data-region={r.id} data-hydrated="" style={`--x:${r.x};--w:${r.w}`}>
+              {toks.map((t, i) => (
+                <span class="tok" data-tokx={t.x} style={`--tx:${t.x};--ty:${t.y};--i:${i % 4}`} />
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div class="layer" id="L-under">
+      <div class="inner">
+        <div class="ugr at" style={`--x:-200;--w:${WORLD_W + 600}`}></div>
+        {regions.map((r) => <RegionArt r={r} layer="under" eager={EAGER.has(r.id)} />)}
+      </div>
+    </div>
+    <div id="scanring" class="scanring"></div>
+    <div id="cone" class="cone"></div>
+    <Tester />
+    <div class="layer" id="L-fore" style="--d:1.35">
+      <div class="inner"><div class="fore-grass"></div><div class="fore-top"></div></div>
+    </div>
+    <canvas id="fx" class="fx"></canvas>
+  </div>
+
+  <main id="main">
+    <section class="title-screen" id="title" aria-labelledby="t-name">
+      <h1 id="t-name">{person.name}</h1>
+      <p class="t-sub">{person.subtitle}</p>
+      <p class="t-load" id="t-load" role="status">{title.loading} <span id="t-pct">0%</span></p>
+      <p class="t-prompt">{title.prompt}</p>
+      <p class="t-keys">
+        <kbd>→</kbd>/<kbd>D</kbd> run · <kbd>←</kbd>/<kbd>A</kbd> back · <kbd>Space</kbd> jump · <kbd>L</kbd> scanner · <kbd>E</kbd> inspect ·
+        <kbd>M</kbd> sound
+      </p>
+    </section>
+
+    <div class="layer ui" id="L-ui">
+      <div class="inner">
+        {
+          regions
+            .filter((r) => r.id !== 'title')
+            .map((r) => {
+              const lvl = levelById[r.id];
+              const boss = bossById[r.id];
+              return (
+                <section
+                  class:list={['lvl-ui', 'at', `ui-${r.kind}`]}
+                  id={`lvl-${r.id}`}
+                  data-region={r.id}
+                  data-boss={boss ? r.id : undefined}
+                  style={`--x:${r.x};--w:${r.w}`}
+                  aria-labelledby={`h-${r.id}`}
+                >
+                  {lvl && (
+                    <div class="cap" data-anchor="8">
+                      <h2 class="cap-k" id={`h-${r.id}`}>
+                        {lvl.hud.replace(/·.*/, '· ')}
+                        {lvl.name}
+                      </h2>
+                      {(lvl.org || lvl.period || lvl.role) && (
+                        <p class="cap-meta">{[lvl.org, lvl.role, lvl.period].filter(Boolean).join(' · ')}</p>
+                      )}
+                      <p class="cap-t">{lvl.caption}</p>
+                    </div>
+                  )}
+
+                  {boss && (
+                    <div class="cap cap-boss" data-anchor="8">
+                      {boss.num === 1 && <p class="cap-intro">{bossIntro.heading}</p>}
+                      <h2 class="cap-k" id={`h-${r.id}`}>
+                        BOSS {boss.num} · {boss.name}
+                      </h2>
+                      <p class="cap-tags">
+                        {boss.severity && <span class="tag tag--p1">{boss.severity}</span>}
+                        {boss.tags.map((t) => (
+                          <span class="tag">{t}</span>
+                        ))}
+                      </p>
+                      <p class="cap-t">{boss.caption}</p>
+                      <p class="cap-link">
+                        <a href={`/cases/${boss.slug}`} data-report={boss.slug}>
+                          {ui.readReport} →
+                        </a>
+                      </p>
+                    </div>
+                  )}
+
+                  {r.id === 'maker' && (
+                    <>
+                      <div class="bubbles">
+                        {makerPrompts.map((p, i) => (
+                          <p class="bubble" style={`--i:${i}`}>
+                            “{p}”
+                          </p>
+                        ))}
+                      </div>
+                      <ul class="ftags" style={`--hx:${layout.makerPlatform}`}>
+                        {makerTags.map((t, i) => (
+                          <li style={`--i:${i}`}>{t}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+
+                  {r.id === 'arsenal' && (
+                    <>
+                      <div class="cap" data-anchor="8">
+                        <h2 class="cap-k" id={`h-${r.id}`}>
+                          LEVEL {arsenal.num} · {arsenal.name}
+                        </h2>
+                        <p class="cap-t">{arsenal.caption}</p>
+                      </div>
+                      {arsenal.groups.map((g, i) => (
+                        <div class="skill-group" data-litx={layout.arsenalX(i)} style={`--gx:${layout.arsenalX(i) + 8}`}>
+                          <h3>{g.name}</h3>
+                          <ul>
+                            {g.items.map((it) => (
+                              <li>{it}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {r.id === 'stones' && (
+                    <>
+                      <div class="cap" data-anchor="8">
+                        <h2 class="cap-k" id={`h-${r.id}`}>
+                          LEVEL {stones.num} · {stones.name}
+                        </h2>
+                        <p class="cap-t">{stones.caption}</p>
+                      </div>
+                      <ol class="carved">
+                        {stones.items.map((s, i) => (
+                          <li data-litx={layout.stonesX[i]} style={`--gx:${layout.stonesX[i] + 5}`}>
+                            {s}
+                          </li>
+                        ))}
+                      </ol>
+                    </>
+                  )}
+
+                  {r.id === 'quests' && (
+                    <>
+                      <div class="cap" data-anchor="8">
+                        <h2 class="cap-k" id={`h-${r.id}`}>
+                          LEVEL {quests.num} · {quests.name}
+                        </h2>
+                        <p class="cap-t">{quests.caption}</p>
+                      </div>
+                      {quests.projects.map((p, i) => (
+                        <p class="hut-label" style={`--hx:${layout.hutsX[i]}`}>
+                          {p.name}
+                        </p>
+                      ))}
+                    </>
+                  )}
+
+                  {r.id === 'city' && (
+                    <div class="cap" data-anchor="8">
+                      <h2 class="cap-k" id={`h-${r.id}`}>
+                        LEVEL {city.num} · {city.name}
+                      </h2>
+                      <p class="cap-t">{city.caption}</p>
+                      <p class="cap-link">
+                        <a href={city.link.href} target="_blank" rel="noopener">
+                          {city.link.label} →
+                        </a>
+                      </p>
+                    </div>
+                  )}
+
+                  {r.id === 'final' && (
+                    <div class="cap cap-final" data-anchor="20" data-align="center" data-in="58,88" id="player2">
+                      <p class="cap-k">{final.hudTests}</p>
+                      <h2 class="final-h" id={`h-${r.id}`}>
+                        {final.heading}
+                      </h2>
+                      <p class="final-copy">{final.copy}</p>
+                      <ContactLinks class="actions final-actions" />
+                      <p class="final-bug">
+                        <a href={bugMailto}>{final.bugReport}</a>
+                      </p>
+                      <footer class="final-foot">
+                        <button type="button" class="btn" id="btn-continue">
+                          {final.continue}
+                        </button>
+                        <button type="button" class="btn" id="btn-ngplus">
+                          {final.newGamePlus}
+                        </button>
+                        {repoTestsUrl ? (
+                          <a href={repoTestsUrl}>{final.testedWith}</a>
+                        ) : (
+                          <span>
+                            {final.testedWith} <span class="todo">{TODO.repoUrl}</span>
+                          </span>
+                        )}
+                      </footer>
+                    </div>
+                  )}
+
+                  {r.hotspots.map((h) => (
+                    <button
+                      type="button"
+                      class="hot"
+                      data-card={h.card}
+                      data-wx={r.x + h.x}
+                      aria-haspopup="dialog"
+                      aria-controls={`card-${h.card}`}
+                      aria-label={`Inspect: ${cardLabel[h.card]}`}
+                      style={`--hx:${h.x};--hy:${h.y}`}
+                    >
+                      <span class="hot-label" aria-hidden="true">
+                        INSPECT <kbd>E</kbd>
+                      </span>
+                    </button>
+                  ))}
+                </section>
+              );
+            })
+        }
+      </div>
+    </div>
+
+    <div class="cards">
+      {
+        inspectCards.map((c) => (
+          <CardDialog id={c.id} kicker={c.kicker} title={c.title} points={c.points} note={c.note} links={c.links} />
+        ))
+      }
+      {
+        bosses.map((b) => (
+          <CardDialog
+            id={b.id}
+            kicker={`BOSS ${b.num} · DEFECT REPORT`}
+            title={b.name}
+            tags={[...(b.severity ? [{ label: b.severity, p1: true }] : []), ...b.tags.map((t) => ({ label: t }))]}
+            paragraphs={[b.story]}
+            links={[{ label: ui.readReport, href: `/cases/${b.slug}` }]}
+          />
+        ))
+      }
+      {
+        quests.projects.map((p) => (
+          <CardDialog
+            id={p.id}
+            kicker={`${quests.hud} · ${p.meta}`}
+            title={p.name}
+            paragraphs={[p.summary]}
+            links={p.url ? [{ label: p.urlLabel, href: p.url, external: true }] : []}
+            todo={p.url ? undefined : p.urlLabel}
+          />
+        ))
+      }
+    </div>
+  </main>
+
+  <div id="track" aria-hidden="true"></div>
+  <script type="application/json" id="world-data" set:html={JSON.stringify(worldData)} />
+  <script>
+    import { boot } from '../scripts/game';
+    boot();
+  </script>
+</Base>

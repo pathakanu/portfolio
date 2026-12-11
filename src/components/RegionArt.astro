@@ -1,0 +1,72 @@
+---
+import type { Region } from '../data/world';
+import Title from './scenes/Title.astro';
+import Boot from './scenes/Boot.astro';
+import Screens from './scenes/Screens.astro';
+import Conveyor from './scenes/Conveyor.astro';
+import Signal from './scenes/Signal.astro';
+import Bridge from './scenes/Bridge.astro';
+import B1 from './scenes/B1.astro';
+import B2 from './scenes/B2.astro';
+import B3 from './scenes/B3.astro';
+import B4 from './scenes/B4.astro';
+import Workshop from './scenes/Workshop.astro';
+import Maker from './scenes/Maker.astro';
+import Arsenal from './scenes/Arsenal.astro';
+import Stones from './scenes/Stones.astro';
+import Quests from './scenes/Quests.astro';
+import City from './scenes/City.astro';
+import Final from './scenes/Final.astro';
+
+interface Props {
+  r: Region;
+  layer: 'mid' | 'main' | 'under';
+  /** Render now (first levels). Otherwise the art waits in a <template> until the Tester gets close. */
+  eager: boolean;
+}
+const { r, layer, eager } = Astro.props;
+const scenes = {
+  title: Title,
+  boot: Boot,
+  screens: Screens,
+  conveyor: Conveyor,
+  signal: Signal,
+  bridge: Bridge,
+  b1: B1,
+  b2: B2,
+  b3: B3,
+  b4: B4,
+  workshop: Workshop,
+  maker: Maker,
+  arsenal: Arsenal,
+  stones: Stones,
+  quests: Quests,
+  city: City,
+  final: Final,
+} as const;
+const Scene = scenes[r.id as keyof typeof scenes];
+const isMid = layer === 'mid';
+const style = isMid ? `--x:${r.x + r.w / 2};--w:${r.w}` : `--x:${r.x};--w:${r.w}`;
+---
+
+<div
+  class:list={['art', `art-${layer}`, isMid ? 'par' : 'at']}
+  data-region={r.id}
+  data-boss={r.kind === 'boss' ? r.id : undefined}
+  data-hydrated={eager ? '' : undefined}
+  style={style}
+>
+  {
+    eager ? (
+      <svg viewBox={`0 0 ${r.w} 100`} preserveAspectRatio="none" focusable="false">
+        <Scene layer={layer} w={r.w} />
+      </svg>
+    ) : (
+      <template>
+        <svg viewBox={`0 0 ${r.w} 100`} preserveAspectRatio="none" focusable="false">
+          <Scene layer={layer} w={r.w} />
+        </svg>
+      </template>
+    )
+  }
+</div>

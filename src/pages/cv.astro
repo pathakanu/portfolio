@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import '../styles/plain.css';
+import {
+  person,
+  experience,
+  bosses,
+  workshop,
+  maker,
+  makerPrompts,
+  arsenal,
+  stones,
+  quests,
+  city,
+  education,
+  final,
+  ui,
+  TODO,
+} from '../data/content';
+import { bugMailto, repoTestsUrl } from '../lib/links';
+---
+
+<Base title="Anurag Pathak — Lead QA Engineer | CV" jsonLd>
+  <main class="plain" id="cv">
+    <nav class="plain-top" aria-label="Site">
+      <span>PLAIN MODE · CV</span>
+      <a href="/?play" class="btn" id="play-game">▶ {ui.play}</a>
+    </nav>
+
+    <p class="notice" id="motion-notice" hidden>
+      Your system asks for reduced motion, so you’re seeing Plain Mode. The game is one click away.
+    </p>
+
+    <header id="about">
+      <h1>{person.name}</h1>
+      <p class="kicker">{person.subtitle}</p>
+      <p class="lede">{person.summary}</p>
+      <ContactLinks />
+    </header>
+
+    <section id="experience" aria-labelledby="h-experience">
+      <h2 id="h-experience">Experience</h2>
+      {
+        experience.map((job) => (
+          <article class="entry">
+            <h3>{job.org}</h3>
+            <p class="meta">
+              {job.role} · {job.period}
+            </p>
+            {job.accounts.map((acc) => (
+              <>
+                <h4>{acc.name}</h4>
+                <ul>
+                  {acc.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </>
+            ))}
+          </article>
+        ))
+      }
+    </section>
+
+    <section id="defects" aria-labelledby="h-defects">
+      <h2 id="h-defects">Defects caught before users did</h2>
+      {
+        bosses.map((b) => (
+          <article class="case">
+            <h3>{b.name}</h3>
+            <div class="tags">
+              {b.severity && <span class="tag tag--p1">{b.severity}</span>}
+              {b.tags.map((t) => (
+                <span class="tag">{t}</span>
+              ))}
+            </div>
+            <p class="quote">{b.caption}</p>
+            <p>{b.story}</p>
+            <p>
+              <a href={`/cases/${b.slug}`}>{ui.readReport} →</a>
+            </p>
+          </article>
+        ))
+      }
+    </section>
+
+    <section id="ai" aria-labelledby="h-ai">
+      <h2 id="h-ai">AI in QA</h2>
+      <article class="entry">
+        <h3>{workshop.inspects[0].title}</h3>
+        <p>{workshop.caption}</p>
+        <ul>
+          {workshop.inspects[0].points.map((p) => <li>{p}</li>)}
+        </ul>
+      </article>
+      <article class="entry">
+        <h3>{maker.inspects[0].title}</h3>
+        <p>{maker.caption}</p>
+        <ul>
+          {maker.inspects[0].points.map((p) => <li>{p}</li>)}
+        </ul>
+        <p class="meta">Example requests: “{makerPrompts[0]}” · “{makerPrompts[1]}”</p>
+        <p><span class="todo">{TODO.makerDetails}</span></p>
+      </article>
+      <article class="entry">
+        <h3>{workshop.inspects[1].title.replace('The glass orb · ', '')}</h3>
+        <ul>
+          {workshop.inspects[1].points.map((p) => <li>{p}</li>)}
+        </ul>
+      </article>
+    </section>
+
+    <section id="skills" aria-labelledby="h-skills">
+      <h2 id="h-skills">Skills</h2>
+      <div class="skills">
+        {
+          arsenal.groups.map((g) => (
+            <div>
+              <h4>{g.name}</h4>
+              <ul>
+                {g.items.map((i) => (
+                  <li>{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="how-i-test" aria-labelledby="h-how">
+      <h2 id="h-how">How I test</h2>
+      <ol class="principles">
+        {stones.items.map((s) => <li>{s}</li>)}
+      </ol>
+    </section>
+
+    <section id="projects" aria-labelledby="h-projects">
+      <h2 id="h-projects">Projects</h2>
+      {
+        quests.projects.map((p) => (
+          <article class="entry">
+            <h3>{p.name}</h3>
+            <p class="meta">{p.meta}</p>
+            <p>{p.summary}</p>
+            <p>
+              {p.url ? (
+                <a href={p.url} target="_blank" rel="noopener">
+                  {p.urlLabel}
+                </a>
+              ) : (
+                <span class="todo">{p.urlLabel}</span>
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </section>
+
+    <section id="beyond" aria-labelledby="h-beyond">
+      <h2 id="h-beyond">Beyond QA</h2>
+      <p>{city.caption}</p>
+      <p><a href={city.link.href} target="_blank" rel="noopener">{city.link.label}</a></p>
+    </section>
+
+    <section id="education" aria-labelledby="h-education">
+      <h2 id="h-education">Education</h2>
+      <h3>{education.degree}</h3>
+      <p class="meta">{education.school} · {education.period}</p>
+    </section>
+
+    <section id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact">Contact</h2>
+      <p class="lede">{final.copy}</p>
+      <ContactLinks />
+    </section>
+
+    <footer>
+      <a href="/?play">▶ {ui.play}</a>
+      <a href={bugMailto}>{final.bugReport}</a>
+      {
+        repoTestsUrl ? (
+          <a href={repoTestsUrl}>{final.testedWith}</a>
+        ) : (
+          <span>
+            {final.testedWith} <span class="todo">{TODO.repoUrl}</span>
+          </span>
+        )
+      }
+    </footer>
+  </main>
+  <script is:inline>
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('from') === 'motion')
+          document.getElementById('motion-notice').hidden = false;
+      } catch {
+        /* ignore */
+      }
+    })();
+  </script>
+</Base>

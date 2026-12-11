@@ -1,0 +1,49 @@
+---
+import { chain, gear } from '../../lib/shapes';
+import { GROUND as G, layout } from '../../data/world';
+import { arsenal } from '../../data/content';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const clusterX = layout.arsenalX;
+// simple tool silhouettes, drawn around (0,0), hanging from the top
+const tools = [
+  'M-.6 0h1.2v9h-1.2Z M-2.6 9a2.6 2.6 0 1 0 5.2 0l-1 0v1.6h-3.2V9Z', // wrench
+  'M-.5 0h1v4h-1Z M0 8.4a3.6 3.6 0 1 1 0-.01Z M2.4 10.8l3.6 3.6-1 1-3.6-3.6Z', // magnifier
+  '', // gear (drawn separately)
+  'M-.6 0h1.2v10h1.6v1.2h-1.6v1.4h1.2v1.2H-.6Z M0 -1a1.6 1.6 0 1 1 0 .01Z', // key
+  'M-.6 0h1.2v12h-1.2Z M-3.4 0h6.8v3h-6.8Z', // hammer
+  'M-.5 0h1v6h-1Z M-1.4 6h2.8v6h-2.8Z M-.4 12h.8v3h-.8Z', // screwdriver / probe
+];
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m1" d={`M0 ${G - 6}V30H360V${G - 6}Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- the long wall -->
+    <path class="s" d={`M6 ${G}V14H354V${G}Z`} />
+    <path class="s2" d={Array.from({ length: 34 }, (_, i) => `M${8 + i * 10.4} 18v${G - 20}`).join('') + Array.from({ length: 8 }, (_, j) => `M8 ${20 + j * 8}H352`).join('')} stroke="#121212" stroke-width=".3" />
+    <path class="s" d="M2 12H358v3H2Z" />
+    {arsenal.groups.map((_, i) => {
+      const x = clusterX(i) + 4;
+      return (
+        <g class="tool" data-litx={clusterX(i)}>
+          <circle class="tool-glow" cx={x} cy="25" r="7" fill="url(#warm)" />
+          <path class="s" d={chain(x, 15, 21)} />
+          {i === 2 ? (
+            <path class="tool-fill" d={gear(x, 25.4, 3.6, 9)} />
+          ) : (
+            <path class="tool-fill" d={tools[i]} transform={`translate(${x} 21)`} />
+          )}
+        </g>
+      );
+    })}
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <path class="ust" stroke-width=".4" d={`M10 ${G + 3}H350`} stroke-dasharray="1 3" />
+  </g>
+)}

@@ -1,0 +1,34 @@
+---
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer, w } = Astro.props;
+const P2 = 110; // the empty Player 2 spot
+---
+{layer === 'mid' && (
+  <g>
+    <rect class="dawn" x="0" y="40" width={w} height="44" />
+    <path class="m2" d={`M0 ${G - 6}q60-6 115-2t115 2Z`} />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- the fork: one path rises to the right, the other goes on -->
+    <path class="s" d={`M118 ${G}Q160 ${G - 3} 230 ${G - 16}V${G}Z`} />
+    <path class="path-hint" d={`M60 ${G + 0.2}H230 M120 ${G - 0.4}Q160 ${G - 3.4} 230 ${G - 16.4}`} />
+    <!-- signpost, two blank arms -->
+    <path class="s" d={`M128.4 ${G}V50h1.4V${G}Z`} />
+    <path class="s" d="M130 52h10l2 2-2 2h-10Z" />
+    <path class="s" d="M128.2 58l-9-2.6-1.4 2 1 2.4 9 2.6Z" transform="rotate(-160 128.2 58) scale(1 1)" />
+    <!-- the empty Player 2 spot -->
+    <ellipse class="p2-pool" cx={P2} cy={G} rx="9" ry="1.6" />
+    <g class="p2">
+      <ellipse cx={P2} cy={G - 13.6} rx="1.5" ry="1.7" />
+      <path d={`M${P2 - 1.9} ${G - 11}C${P2 - 2.4} ${G - 7} ${P2 - 2.6} ${G - 5} ${P2 - 2.4} ${G - 3}H${P2 + 2.4}C${P2 + 2.6} ${G - 5} ${P2 + 2.4} ${G - 7} ${P2 + 1.9} ${G - 11}Z M${P2 - 1} ${G - 3}v3M${P2 + 1} ${G - 3}v3`} />
+    </g>
+  </g>
+)}
+{layer === 'under' && (
+  <g class="ust" stroke-width=".4">
+    <path d={`M80 ${G + 3}H150`} stroke-dasharray="2 2" />
+  </g>
+)}

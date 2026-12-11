@@ -1,0 +1,44 @@
+---
+import { rock } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+// a big round-canopy tree on the left of the title screen
+const canopy = [
+  [10, 30, 11],
+  [24, 26, 12],
+  [36, 33, 9],
+  [17, 40, 9],
+  [30, 41, 8],
+];
+const pines = [20, 48, 70, 150, 178, 215, 240].map((x, i) => ({ x, h: 26 + ((i * 37) % 18) }));
+---
+{layer === 'mid' && (
+  <g>
+    {pines.map((p) => (
+      <path class="m2" d={`M${p.x} ${G - 6}L${p.x - 4} ${G - 6}L${p.x - 0.6} ${G - 6 - p.h * 0.5}L${p.x - 3} ${G - 6 - p.h * 0.5}L${p.x} ${G - 6 - p.h}L${p.x + 3} ${G - 6 - p.h * 0.5}L${p.x + 0.6} ${G - 6 - p.h * 0.5}L${p.x + 4} ${G - 6}Z`} />
+    ))}
+    <path class="m1" d={`M100 ${G - 6}V36h1v${G - 42}Z M96 36h9v1.2h-9Z`} />
+    <circle cx="100.5" cy="38" r="6" fill="#fff4dc" opacity=".05" />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <path class="trunk" d={`M18 ${G}C20 ${G - 14} 19 ${G - 28} 22 44L26 44C24 ${G - 28} 26 ${G - 14} 28 ${G}Z`} />
+    <path class="trunk" d="M23 52C27 48 31 46 34 46L34.6 47.6C31.6 48 28.6 50 25 54Z" />
+    {canopy.map(([x, y, r]) => <circle class="leaf" cx={x} cy={y} r={r} />)}
+    {canopy.map(([x, y, r]) => <circle class="leaf-hi" cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.45} />)}
+    <path class="s" d={rock(30, G, 14, 4, 4)} />
+    <g class="s">
+      {[104, 113, 122, 131, 140].map((x, i) => (
+        <rect x={x} y={G - 9 + (i % 2)} width="1.2" height={9 - (i % 2)} transform={`rotate(${(i - 2) * 4} ${x} ${G})`} />
+      ))}
+      <path d={`M103 ${G - 6.5}L126 ${G - 7.6}L126 ${G - 6.9}L103 ${G - 5.8}Z M114 ${G - 3.5}L141 ${G - 2.6}L141 ${G - 1.9}L114 ${G - 2.8}Z`} />
+    </g>
+  </g>
+)}
+{layer === 'under' && (
+  <g class="ust" stroke-width=".5">
+    <path d={`M8 ${G + 1}C14 ${G + 6} 12 ${G + 10} 20 ${G + 14}M16 ${G + 1}c2 4 6 5 7 10`} />
+  </g>
+)}

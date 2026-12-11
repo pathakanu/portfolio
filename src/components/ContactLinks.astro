@@ -1,0 +1,26 @@
+---
+import { person, TODO } from '../data/content';
+import { hasCvPdf, mailto, tel } from '../lib/links';
+interface Props {
+  class?: string;
+}
+const { class: cls = 'actions' } = Astro.props;
+---
+
+<div class={cls}>
+  <a class="btn btn--solid" href={mailto}>Email me</a>
+  <a class="btn" href={tel}>Call {person.phone}</a>
+  {
+    hasCvPdf ? (
+      <a class="btn" href={person.cvPdf} download>
+        Download CV
+      </a>
+    ) : (
+      <span class="btn" aria-disabled="true">
+        Download CV <span class="todo">{TODO.cvPdf}</span>
+      </span>
+    )
+  }
+  <a class="btn" href={person.github} rel="me noopener" target="_blank">GitHub</a>
+  <a class="btn" href={person.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+</div>

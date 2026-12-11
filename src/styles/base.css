@@ -1,0 +1,133 @@
+/* Shared by every page: fonts, palette, tags and buttons in the bright 16-bit platformer style. */
+@import '@fontsource/press-start-2p/latin-400.css';
+@import '@fontsource/lilita-one/latin-400.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-800.css';
+
+:root {
+  --ink: #14123a; /* outlines, text on light, panel backgrounds */
+  --cream: #fffdf6;
+  --sky: #2f86ee;
+  --sun: #ffd23f;
+  --fire: #ff5a1f;
+  --fire-dk: #c2360b; /* white text on it is 5:1 */
+  --blue: #2563eb;
+  --leaf: #3fd468;
+  --leaf-dk: #157a35; /* white text on it is 5:1 */
+  --red: #d62828; /* white text on it is 5:1 */
+  --cyan: #7ff6ff;
+  --muted: #4b4a6b; /* on cream: 8:1 */
+
+  --pixel: 'Press Start 2P', ui-monospace, monospace;
+  --display: 'Lilita One', 'Arial Black', Impact, sans-serif;
+  --round: 'Nunito', 'Trebuchet MS', 'Helvetica Neue', Arial, sans-serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--sky);
+  color: var(--ink);
+  font-family: var(--round);
+  font-weight: 700;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fire-dk);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.todo {
+  font-family: var(--round);
+  font-weight: 800;
+  font-size: 0.85em;
+  color: var(--ink);
+  background: #fff1b8;
+  border: 2px dashed #b8912e;
+  border-radius: 3px;
+  padding: 0.05em 0.4em;
+}
+
+.tag {
+  display: inline-block;
+  font-family: var(--pixel);
+  font-size: 0.55rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.4em 0.65em;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--blue);
+  color: #fff;
+}
+.tag--p1 {
+  background: var(--red);
+}
+.tag--pass {
+  background: var(--leaf-dk);
+}
+
+/* Shared button style: chunky, pressable */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--pixel);
+  font-size: 0.6rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: var(--blue);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 var(--ink);
+  padding: 0.85em 1.2em;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
+}
+.btn:hover {
+  background: #1d4fc4;
+}
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.btn--solid {
+  background: var(--sun);
+  color: var(--ink);
+}
+.btn--solid:hover {
+  background: #ffe066;
+}

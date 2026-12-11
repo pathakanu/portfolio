@@ -1,0 +1,82 @@
+---
+import '../styles/base.css';
+import { person, seo } from '../data/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** extra class on <html> */
+  htmlClass?: string;
+  noindex?: boolean;
+  jsonLd?: boolean;
+}
+
+const {
+  title = seo.title,
+  description = seo.description,
+  htmlClass,
+  noindex = false,
+  jsonLd = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(seo.siteUrl);
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site).href;
+const ogImage = new URL('/og.png', site).href;
+
+const person_ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  description: person.summary,
+  url: site.href,
+  email: `mailto:${person.email}`,
+  telephone: person.phone,
+  sameAs: [person.github, person.linkedin],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Garden City University' },
+  worksFor: { '@type': 'Organization', name: 'Think Future Technologies' },
+  knowsAbout: [
+    'Software quality assurance',
+    'Test automation',
+    'Playwright',
+    'WebdriverIO',
+    'Appium',
+    'Microsoft Dynamics 365',
+    'LLM evaluation',
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en" class={htmlClass}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#2f86ee" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Tester" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A cartoon runner in a cap and scarf on a sunny 16-bit hillside under the title ANURAG PATHAK, Lead QA Engineer." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(person_ld)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

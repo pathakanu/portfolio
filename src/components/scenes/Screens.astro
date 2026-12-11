@@ -1,0 +1,61 @@
+---
+import { rock } from '../../lib/shapes';
+import { GROUND as G, rng } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+// giant TVs on stands: x, width, height of screen, top y, tilt
+const tvs = [
+  { x: 40, sw: 30, sh: 18, y: 34, t: -3 },
+  { x: 78, sw: 38, sh: 23, y: 26, t: 2 },
+  { x: 124, sw: 26, sh: 16, y: 40, t: 5 },
+  { x: 156, sw: 34, sh: 20, y: 22, t: -2 },
+  { x: 228, sw: 30, sh: 18, y: 32, t: 3 },
+];
+const far = [10, 52, 96, 140, 186, 226].map((x, i) => ({ x, sw: 18 + (i % 3) * 5, y: 38 + (i % 2) * 6 }));
+const r = rng(77);
+const cables = Array.from({ length: 9 }, (_, i) => {
+  const x = 30 + i * 26 + r() * 10;
+  const len = 14 + r() * 22;
+  return `M${x} 0C${x + 3} ${len * 0.4} ${x - 4} ${len * 0.7} ${x + 1} ${len}`;
+});
+---
+{layer === 'mid' && (
+  <g>
+    {far.map((t) => (
+      <g>
+        <rect class="m2" x={t.x} y={t.y} width={t.sw} height={t.sw * 0.6} />
+        <rect class="screen far" x={t.x + 1} y={t.y + 1} width={t.sw - 2} height={t.sw * 0.6 - 2} style={`animation-delay:${-(t.x % 7)}s`} />
+        <rect class="m2" x={t.x + t.sw / 2 - 0.6} y={t.y + t.sw * 0.6} width="1.2" height={G - 6 - t.y - t.sw * 0.6} />
+      </g>
+    ))}
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    {cables.map((d) => <path class="st" d={d} stroke-width=".55" />)}
+    {tvs.map((t, i) => (
+      <g transform={`rotate(${t.t} ${t.x + t.sw / 2} ${G})`}>
+        <rect class="s" x={t.x - 1.2} y={t.y - 1.2} width={t.sw + 2.4} height={t.sh + 2.4} />
+        <rect class="screen" x={t.x} y={t.y} width={t.sw} height={t.sh} style={`animation-delay:${-i * 1.7}s`} />
+        <rect class="scanline" x={t.x} y={t.y} width={t.sw} height=".6" style={`animation-delay:${-i * 0.9}s`} />
+        <path class="s" d={`M${t.x + t.sw / 2 - 1} ${t.y + t.sh + 1}L${t.x + t.sw / 2 - 2.4} ${G}h6.8L${t.x + t.sw / 2 + 1} ${t.y + t.sh + 1}Z`} />
+        <path class="st" stroke-width=".5" d={`M${t.x + t.sw / 2 + 1} ${t.y + t.sh}C${t.x + t.sw / 2 + 8} ${G - 6} ${t.x + t.sw + 6} ${G - 1} ${t.x + t.sw + 12} ${G}`} />
+      </g>
+    ))}
+    <!-- the rock with the terminal -->
+    <path class="s" d={rock(186, G, 22, 9, 8)} />
+    <g>
+      <rect class="s" x="191.6" y="65" width="9" height="7.6" rx=".8" />
+      <rect class="terminal" x="192.6" y="66" width="7" height="5" />
+      <path class="s" d="M193.4 67.4h3.4v.4h-3.4zM193.4 68.6h4.6v.4h-4.6zM193.4 69.8h2v.4h-2z" />
+      <rect class="s" x="190.8" y="72.4" width="10.6" height="1.6" />
+      <circle cx="196" cy="68.5" r="10" fill="url(#cool)" />
+    </g>
+  </g>
+)}
+{layer === 'under' && (
+  <g class="ust" stroke-width=".45">
+    <path d={`M20 ${G + 3}H250M40 ${G + 6}H220`} stroke-dasharray="3 1.4" />
+    <path d={`M196 ${G}v8h18M88 ${G}v5h-20`} />
+  </g>
+)}

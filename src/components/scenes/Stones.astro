@@ -1,0 +1,33 @@
+---
+import { GROUND as G, rng } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const xs = [24, 82, 140, 198, 256];
+const nums = ['I', 'II', 'III', 'IV', 'V'];
+const stone = (x: number, seed: number) => {
+  const r = rng(seed);
+  const top = 24 + r() * 4;
+  return `M${x} ${G}L${x + 1.4} ${top + 8}Q${x + 3} ${top} ${x + 18 + r() * 4} ${top - 1}Q${x + 38} ${top + 1} ${x + 40} ${top + 9}L${x + 42} ${G}Z`;
+};
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m2" d={`M0 ${G - 6}q80-14 160-4t160 0Z`} />
+    {[40, 120, 220, 290].map((x) => <path class="m1" d={`M${x} ${G - 6}l2-16h5l2 16Z`} />)}
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    {xs.map((x, i) => (
+      <g class="stone" data-litx={x}>
+        <path class="s" d={stone(x, 200 + i)} />
+        <text class="carve big" x={x + 21} y="36" text-anchor="middle">{nums[i]}</text>
+      </g>
+    ))}
+  </g>
+)}
+{layer === 'under' && (
+  <g class="ust" stroke-width=".4">
+    {xs.map((x) => <path d={`M${x + 21} ${G}v${6 + (x % 5)}`} />)}
+  </g>
+)}

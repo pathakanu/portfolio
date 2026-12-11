@@ -1,0 +1,45 @@
+---
+import { gear } from '../../lib/shapes';
+import { GROUND as G } from '../../data/world';
+interface Props { layer: 'mid' | 'main' | 'under'; w: number }
+const { layer } = Astro.props;
+const BY = 64; // belt top
+const boxes = [0, 1, 2, 3, 4, 5];
+---
+{layer === 'mid' && (
+  <g>
+    <path class="m1" d={`M10 ${G - 6}V36l20-10v10l20-10v10l20-10v10l20-10v10h40V${G - 6}Z`} />
+    <path class="m1" d={`M140 ${G - 6}V20h8V${G - 6}Z M156 ${G - 6}V12h7V${G - 6}Z M172 ${G - 6}V40h60V${G - 6}Z`} />
+    <path class="m2" d={gear(185, 52, 7, 12)} />
+    <path class="m2" d={gear(198, 58, 4.5, 9)} />
+    <ellipse class="smoke" cx="152" cy="10" rx="10" ry="4" />
+    <ellipse class="smoke s2" cx="160" cy="2" rx="13" ry="5" />
+  </g>
+)}
+{layer === 'main' && (
+  <g>
+    <!-- conveyor -->
+    <rect class="s" x="12" y={BY} width="226" height="3.2" rx="1.6" />
+    {Array.from({ length: 15 }, (_, i) => <rect class="s" x={18 + i * 15} y={BY + 3} width="1.4" height={G - BY - 3} />)}
+    <path class="s2 belt-roll" d={Array.from({ length: 56 }, (_, i) => `M${14 + i * 4} ${BY + 1.2}h1.6v.8h-1.6Z`).join('')} />
+    <g class="boxes">
+      {boxes.map((i) => (
+        <g class="box" style={`animation-delay:${-i * 2}s`}>
+          <rect class="s" x="10" y={BY - 6} width="7" height="6" />
+          <path class="s2" d={`M10 ${BY - 4}h7v.5h-7z`} />
+        </g>
+      ))}
+    </g>
+    <!-- scanning arch -->
+    <path class="s" d={`M128 ${G}V${BY - 18}Q140 ${BY - 30} 152 ${BY - 18}V${G}h-3V${BY - 17}Q140 ${BY - 26} 131 ${BY - 17}V${G}Z`} />
+    <rect class="scan" x="131" y={BY - 18} width="18" height="18" />
+    <rect class="scan-lamp" x="138.6" y={BY - 27.5} width="2.8" height="1.6" />
+  </g>
+)}
+{layer === 'under' && (
+  <g>
+    <path class="u2 spin" style="transform-origin:60px 90px" d={gear(60, 90, 4.4, 10)} />
+    <path class="u2 spin rev" style="transform-origin:67.6px 92px" d={gear(67.6, 92, 3, 8)} />
+    <path class="ust" stroke-width=".5" d={`M20 ${G + 2}H230`} stroke-dasharray="2 2" />
+  </g>
+)}
