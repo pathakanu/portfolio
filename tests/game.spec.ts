@@ -10,7 +10,7 @@ test.describe('the game', () => {
     await expect(page.locator('#t-load')).toContainText('RUNNING TEST SUITE…');
     await expect(page.locator('#t-pct')).toHaveText('100%', { timeout: 20_000 });
     await expect(page.locator('.t-prompt')).toBeVisible();
-    await expect(page.locator('#hud-level')).toHaveText('TITLE');
+    await expect(page.locator('#hud-level')).toHaveText('');
     expect(errors).toEqual([]);
   });
 
@@ -84,18 +84,6 @@ test.describe('the game', () => {
 
     await page.keyboard.press('Space');
     await expect(tester).toHaveClass(/jump/);
-  });
-
-  test('M toggles sound and the choice is remembered', async ({ page }) => {
-    await openGame(page);
-    const btn = page.locator('#snd');
-    await expect(btn).toHaveText('♪ OFF');
-    await page.keyboard.press('m');
-    await expect(btn).toHaveText('♪ ON');
-    await expect(btn).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.evaluate(() => localStorage.getItem('tt-sound'))).toBe('on');
-    await btn.click();
-    await expect(btn).toHaveText('♪ OFF');
   });
 
   for (const [id, slug] of Object.entries(BOSS_SLUGS)) {

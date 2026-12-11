@@ -30,7 +30,6 @@ Needs Node ≥ 22.23.4 (Astro 7).
 | `src/components/Tester.astro` | The character (original runner: orange cap with goggles, yellow scarf, blue jacket with a ✓ badge, chunky sneakers, handheld bug scanner). |
 | `src/scripts/game.ts` | The engine: scroll → story position, parallax, run cycle and lean, scanner/boss mechanic, ✓ tokens, HUD, keyboard, cards, preload. |
 | `src/scripts/fx.ts` | The single canvas: speed lines when running fast, confetti at the finish. |
-| `src/scripts/sound.ts` | WebAudio chiptune: a short original music loop, footstep ticks, token blip, jump, PASS jingle and P1 buzz (no audio files). Off by default. |
 | `src/pages/cv.astro` | Plain Mode. |
 | `src/pages/cases/[slug].astro` | The four defect reports. |
 | `scripts/tiles.mjs`, `scripts/og.mjs` | Regenerate the repeating background tiles (sky hills, grass, earth, blueprint) and the 1200×630 social card. |
@@ -66,7 +65,7 @@ All art is hand-built SVG in this repo; there are no images from the web.
 ### Controls
 
 `→`/`D` run · `←`/`A` back · `Space` jump · `L` scanner · `E` inspect the nearest object ·
-`M` sound · `Esc` closes a card.
+`Esc` closes a card.
 
 ## Tests
 
@@ -81,7 +80,7 @@ npm run test:update               # re-record visual baselines after an intended
 
 - `tests/game.spec.ts`: preload reaches 100%; Skip is the first focusable element; scrolling to the
   end shows PLAYER 2 with `DEFECTS CAUGHT: 4`; defects count one boss at a time; `→`/`←`/`D`/`A`
-  walk; `L`, `Space`, `M`; each boss's report link opens the right `/cases/<slug>`; every
+  walk; `L`, `Space`; each boss's report link opens the right `/cases/<slug>`; every
   inspect object opens and closes its card by mouse and keyboard; `E`; NEW GAME+;
   reduced motion opens Plain Mode.
 - `tests/plain.spec.ts`: Skip → `/cv` with every section; CV PDF link (served from `public/Anurag_Pathak_CV.pdf`); 404 page; no broken internal links and no console errors; axe (WCAG 2.1 AA) on `/`,

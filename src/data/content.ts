@@ -86,7 +86,8 @@ export interface Boss {
 }
 
 export const title = {
-  hud: 'TITLE',
+  /** HUD label on the title screen; empty = no label. */
+  hud: '',
   loading: 'RUNNING TEST SUITE…',
   prompt: 'SCROLL TO START  ·  OR HOLD D',
 };
@@ -555,8 +556,6 @@ export const final = {
 export const ui = {
   skip: 'SKIP THE GAME',
   play: 'PLAY THE GAME',
-  soundOn: '♪ ON',
-  soundOff: '♪ OFF',
   totalTests: 40,
   readReport: 'Read the full report',
 };

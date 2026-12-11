@@ -1,7 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Sound, readSoundPref } from './sound';
 import { startFx } from './fx';
 
 /* ------------------------------------------------------------------ types */
@@ -92,7 +91,6 @@ export function boot() {
   const hudDefects = q('#hud-defects');
   const hudEgg = q('#hud-egg');
   const hudTokens = q('#hud-tokens');
-  const sndBtn = q<HTMLButtonElement>('#snd');
 
   const regions: Region[] = world.regions.map((r) => {
     const ui = document.getElementById(`lvl-${r.id}`);
@@ -267,30 +265,6 @@ export function boot() {
   }
   if (ngplus) html.classList.add('ngplus');
 
-  const sound = new Sound();
-  const setSoundUi = () => {
-    sndBtn.textContent = sound.on ? '♪ ON' : '♪ OFF';
-    sndBtn.setAttribute('aria-pressed', String(sound.on));
-    sndBtn.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off');
-  };
-  // Browsers only allow audio after a gesture: if the stored choice was "on", start on first input.
-  if (readSoundPref()) {
-    const arm = () => {
-      sound.set(true);
-      setSoundUi();
-      removeEventListener('pointerdown', arm);
-      removeEventListener('keydown', arm);
-    };
-    addEventListener('pointerdown', arm, { once: true });
-    addEventListener('keydown', arm, { once: true });
-  }
-  const toggleSound = () => {
-    sound.set(!sound.on);
-    setSoundUi();
-  };
-  sndBtn.addEventListener('click', toggleSound);
-  setSoundUi();
-
   const fx = startFx(q<HTMLCanvasElement>('#fx'), { mobile, still: reduced });
 
   /* -------------------------------------------------------- render */
@@ -304,9 +278,8 @@ export function boot() {
   let tokensGot = 0;
   let tokensShown = -1;
   let facing = 1;
-  let lastFrame = -1;
   let lastCam = NaN;
-  let hudKey = '';
+  let hudKey: string | null = null;
   let testsKey = -1;
   let defectsShown = -1;
   let lastPose = '';
@@ -361,7 +334,6 @@ export function boot() {
     fx.setSpeed(reduced ? 0 : clamp((speed - FAST * 0.6) / (FAST * 2)), facing);
     const moving = time - lastMove < 0.12;
     const frame = moving ? Math.floor((dist / STRIDE) * 8) % 8 : -1;
-    if (frame !== lastFrame && (frame === 2 || frame === 6)) sound.step();
 
     /* bosses */
     let defects = 0;
@@ -390,8 +362,6 @@ export function boot() {
       if (key !== r.step) {
         const prev = r.step.split('|')[0];
         if (prev && prev !== step && dir > 0) {
-          if (step === 'tag') sound.thud();
-          if (step === 'pass') sound.chime();
         }
         r.step = key;
         const fix = smooth(0.64, 0.84, p);
@@ -434,7 +404,6 @@ export function boot() {
       tester.classList.toggle('rest', rest);
       lastPose = pose;
     }
-    lastFrame = frame;
 
     // scanner position on screen (Tester is 10u × 20u, viewBox 40 × 80 → 0.25u per unit)
     const k = 0.25 * u;
@@ -519,7 +488,6 @@ export function boot() {
           t.got = got;
           t.el.classList.toggle('got', got);
           tokensGot += got ? 1 : -1;
-          if (got && dir > 0) sound.blip();
         }
       }
       for (const c of r.caps) {
@@ -550,7 +518,7 @@ export function boot() {
     }
 
     /* HUD */
-    const label = begun ? currentRegion.hud : 'TITLE';
+    const label = begun ? currentRegion.hud : '';
     if (label !== hudKey) {
       hudLevel.textContent = label;
       hudKey = label;
@@ -603,7 +571,6 @@ export function boot() {
   });
 
   const jump = () => {
-    sound.jump();
     tester.classList.remove('jump');
     void tester.offsetWidth;
     tester.classList.add('jump');
@@ -653,10 +620,6 @@ export function boot() {
       case 'l':
       case 'L':
         lanternOn = !lanternOn;
-        break;
-      case 'm':
-      case 'M':
-        toggleSound();
         break;
       case 'e':
       case 'E':
